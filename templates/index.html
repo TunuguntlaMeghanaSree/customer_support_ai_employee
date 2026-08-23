@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Customer Support Employee</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .bot-icon {
+            width: 55px;
+            height: 55px;
+            background: white;
+            color: #5b21b6;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        .header p {
+            margin-top: 5px;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Chat area */
+
+        .chat-area {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+
+        .welcome {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .welcome h2 {
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #64748b;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-box {
+            max-width: 75%;
+            padding: 15px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+        }
+
+        .user .message-box {
+            background: #4f46e5;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot .message-box {
+            background: white;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            border-bottom-left-radius: 5px;
+        }
+
+        /* Information cards */
+
+        .info-card {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            font-size: 13px;
+        }
+
+        .category {
+            font-weight: bold;
+            color: #4f46e5;
+        }
+
+        .confidence {
+            margin-top: 5px;
+            color: #475569;
+        }
+
+        .source {
+            margin-top: 12px;
+            padding: 12px;
+            border-left: 4px solid #7c3aed;
+            background: #faf5ff;
+            font-size: 13px;
+        }
+
+        .escalation {
+            margin-top: 12px;
+            padding: 15px;
+            background: #fff7ed;
+            border-left: 4px solid #f97316;
+            border-radius: 8px;
+        }
+
+        .escalation-title {
+            font-weight: bold;
+            color: #c2410c;
+            margin-bottom: 6px;
+        }
+
+        /* Input */
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        #query {
+            flex: 1;
+            padding: 15px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        #query:focus {
+            border-color: #6366f1;
+        }
+
+        #sendBtn {
+            padding: 0 25px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        #sendBtn:hover {
+            opacity: 0.9;
+        }
+
+        #sendBtn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .typing {
+            color: #64748b;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                height: 95vh;
+            }
+
+            .header h1 {
+                font-size: 19px;
+            }
+
+            .message-box {
+                max-width: 90%;
+            }
+
+            #sendBtn {
+                padding: 0 15px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+
+    <div class="header">
+
+        <div class="bot-icon">
+            🤖
+        </div>
+
+        <div>
+            <h1>AI Customer Support Employee</h1>
+
+            <p>
+                AI-powered support with knowledge-based answers
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- Chat -->
+
+    <div class="chat-area" id="chatArea">
+
+        <div class="welcome" id="welcome">
+
+            <h2>👋 Welcome!</h2>
+
+            <p>
+                Ask me about billing, technical issues,
+                or account access.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Input -->
+
+    <div class="input-area">
+
+        <div class="input-container">
+
+            <input
+                type="text"
+                id="query"
+                placeholder="Type your support question..."
+                autocomplete="off"
+            >
+
+            <button id="sendBtn">
+                Send
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const queryInput = document.getElementById("query");
+const sendButton = document.getElementById("sendBtn");
+const chatArea = document.getElementById("chatArea");
+const welcome = document.getElementById("welcome");
+
+
+function escapeHtml(text) {
+
+    const div = document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
+}
+
+
+function scrollToBottom() {
+
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+}
+
+
+function addUserMessage(message) {
+
+    if (welcome) {
+        welcome.style.display = "none";
+    }
+
+    const messageDiv = document.createElement("div");
+
+    messageDiv.className = "message user";
+
+    messageDiv.innerHTML = `
+        <div class="message-box">
+            ${escapeHtml(message)}
+        </div>
+    `;
+
+    chatArea.appendChild(messageDiv);
+
+    scrollToBottom();
+}
+
+
+function addBotResponse(result) {
+
+    const messageDiv = document.createElement("div");
+
+    messageDiv.className = "message bot";
+
+
+    // =========================
+    // AI ANSWER
+    // =========================
+
+    if (result.status === "answered") {
+
+        const confidence =
+            (Number(result.retrieval_confidence) * 100).toFixed(2);
+
+        messageDiv.innerHTML = `
+
+            <div class="message-box">
+
+                <div style="
+                    display: inline-block;
+                    background: #dcfce7;
+                    color: #166534;
+                    padding: 6px 12px;
+                    border-radius: 20px;
+                    font-size: 12px;
+                    font-weight: bold;
+                    margin-bottom: 12px;
+                ">
+                    ✅ AI ANSWERED
+                </div>
+
+                <div>
+                    🤖 ${escapeHtml(result.answer || "")}
+                </div>
+
+                <div class="info-card">
+
+                    <div class="category">
+                        Category: ${escapeHtml(result.category || "")}
+                    </div>
+
+                    <div class="confidence">
+                        Retrieval Confidence: ${confidence}%
+                    </div>
+
+                </div>
+
+                <div class="source">
+
+                    <strong>📚 Source</strong>
+
+                    <br><br>
+
+                    ${escapeHtml(result.source || "")}
+
+                </div>
+
+            </div>
+        `;
+    }
+
+
+    // =========================
+    // ESCALATION
+    // =========================
+
+    else if (result.status === "escalate") {
+
+        messageDiv.innerHTML = `
+
+            <div class="message-box">
+
+                <div class="escalation">
+
+                    <div class="escalation-title">
+                        ⚠️ HUMAN ESCALATION
+                    </div>
+
+                    <div>
+                        ${escapeHtml(result.message || "")}
+                    </div>
+
+                    <div style="
+                        margin-top: 12px;
+                        padding: 10px;
+                        background: white;
+                        border-radius: 8px;
+                        font-size: 13px;
+                    ">
+
+                        <strong>Reason:</strong>
+
+                        <br>
+
+                        ${escapeHtml(result.reason || "")}
+
+                    </div>
+
+                    <button
+                        onclick="createTicket()"
+                        style="
+                            margin-top: 15px;
+                            padding: 11px 18px;
+                            border: none;
+                            border-radius: 8px;
+                            background: #f97316;
+                            color: white;
+                            font-weight: bold;
+                            cursor: pointer;
+                        "
+                    >
+                        🎫 Create Support Ticket
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+    }
+
+
+    // =========================
+    // ERROR
+    // =========================
+
+    else {
+
+        messageDiv.innerHTML = `
+
+            <div class="message-box">
+
+                ❌ ${escapeHtml(
+                    result.message || "Something went wrong."
+                )}
+
+            </div>
+
+        `;
+    }
+
+
+    chatArea.appendChild(messageDiv);
+
+    scrollToBottom();
+}
+
+
+// ========================================
+// SEND MESSAGE
+// ========================================
+
+async function sendMessage() {
+
+    const query = queryInput.value.trim();
+
+    if (!query) {
+        return;
+    }
+
+
+    // Show user's message immediately
+    addUserMessage(query);
+
+    queryInput.value = "";
+
+    sendButton.disabled = true;
+
+    sendButton.textContent = "Thinking...";
+
+
+    try {
+
+        console.log("Sending question:", query);
+
+
+        const response = await fetch("/ask", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                query: query
+            })
+
+        });
+
+
+        console.log("Server response:", response.status);
+
+
+        const result = await response.json();
+
+        console.log("Result:", result);
+
+
+        addBotResponse(result);
+
+    }
+
+
+    catch (error) {
+
+        console.error("ERROR:", error);
+
+        addBotResponse({
+
+            status: "error",
+
+            message:
+                "Unable to connect to the AI support system. " +
+                "Please check that Flask is running."
+
+        });
+
+    }
+
+
+    sendButton.disabled = false;
+
+    sendButton.textContent = "Send";
+
+    queryInput.focus();
+
+}
+
+
+// ========================================
+// BUTTON CLICK
+// ========================================
+
+sendButton.addEventListener(
+    "click",
+    sendMessage
+);
+
+
+// ========================================
+// ENTER KEY
+// ========================================
+
+queryInput.addEventListener(
+    "keypress",
+    function(event) {
+
+        if (event.key === "Enter") {
+
+            sendMessage();
+
+        }
+
+    }
+);
+
+
+// ========================================
+// CREATE SUPPORT TICKET
+// ========================================
+
+async function createTicket() {
+
+    try {
+
+        const response = await fetch(
+            "/create-ticket",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    message:
+                        "Customer request requires human support."
+                })
+            }
+        );
+
+
+        const result = await response.json();
+
+
+        if (result.status === "created") {
+
+            alert(
+                "🎫 Support ticket created!\n\n" +
+                "Ticket ID: " +
+                result.ticket_id
+            );
+
+        }
+
+        else {
+
+            alert("Unable to create support ticket.");
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error("Ticket error:", error);
+
+        alert(
+            "Unable to connect to the ticket system."
+        );
+
+    }
+
+}
+
+</script>
+
+
+</body>
+
+</html>
